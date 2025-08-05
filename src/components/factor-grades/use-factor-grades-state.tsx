@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useFactorGrades } from "../../api/factor-grades/hooks";
 import { useAppContext } from "../../context/app";
 
@@ -32,19 +33,29 @@ export const useFactorGradesState = () => {
     enabled: user?.premium,
   });
 
-  // move this to selectors
-  const items = FACTORS.map((factor) => ({
-    factor,
-    now: factorGradesNow?.[factor],
-    "3m": factorGradesLast3Months?.[factor],
-    "6m": factorGradesLast6Months?.[factor],
-  }));
+  // Memoize items to prevent unnecessary recalculations
+  const items = useMemo(() => {
+    return FACTORS.map((factor) => ({
+      factor,
+      now: factorGradesNow?.[factor],
+      "3m": factorGradesLast3Months?.[factor],
+      "6m": factorGradesLast6Months?.[factor],
+    }));
+  }, [factorGradesNow, factorGradesLast3Months, factorGradesLast6Months]);
 
-  const loadingStatuses = {
-    now: isFactorGradesNowLoading,
-    "3m": isFactorGradesLast3MonthsLoading,
-    "6m": isFactorGradesLast6MonthsLoading,
-  };
+  // Memoize loading statuses
+  const loadingStatuses = useMemo(
+    () => ({
+      now: isFactorGradesNowLoading,
+      "3m": isFactorGradesLast3MonthsLoading,
+      "6m": isFactorGradesLast6MonthsLoading,
+    }),
+    [
+      isFactorGradesNowLoading,
+      isFactorGradesLast3MonthsLoading,
+      isFactorGradesLast6MonthsLoading,
+    ]
+  );
 
   return {
     items: items as TableItem[],

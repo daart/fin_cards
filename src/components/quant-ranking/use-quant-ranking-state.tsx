@@ -4,5 +4,8 @@ export const useQuantRankingState = () => {
   const { data: quantRanking = {}, isLoading: isQuantRankingLoading } =
     useQuantRanking();
 
-  return { quantRanking, isQuantRankingLoading };
+  return {
+    quantRanking,
+    isQuantRankingLoading,
+  };
 };

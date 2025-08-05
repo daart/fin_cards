@@ -1,7 +1,7 @@
 import type { FC } from "react";
 import classNames from "classnames";
 
-import { SkeletonLoader } from "../loaders";
+import { Skeleton } from "../loaders";
 
 export interface CardTableCellProps {
   value: string | number;
@@ -24,10 +24,10 @@ export const CardTableCell: FC<CardTableCellProps> = ({
         "opacity-50": isLoading,
       })}
       data-testid={
-        isLabelColumn ? "card-table-label-cell" : "card-table-value-cell"
+        isLabelColumn ? "card-table-label-cell" : `card-table-value-cell`
       }
     >
-      {isLoading ? <SkeletonLoader /> : value}
+      {isLoading ? <Skeleton /> : value}
     </td>
   );
 };

@@ -1,1 +1,1 @@
-export { default } from "./quant-ranking";
+export { QuantRanking } from "./quant-ranking";

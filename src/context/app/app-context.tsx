@@ -1,7 +1,7 @@
 import { createContext } from "react";
 import type { User } from "../../interfaces/User";
 
-type AppContextType = {
+export type AppContextType = {
   isLoadingUser: boolean;
   user: User;
   errorUser: string | null;

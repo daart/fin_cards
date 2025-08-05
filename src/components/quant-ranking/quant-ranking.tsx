@@ -3,13 +3,14 @@ import { useQuantRankingState } from "./use-quant-ranking-state";
 import { QuantRankingListItem } from "./quant-ranking-list-item";
 import { CardHeader } from "../card-header";
 import { TableSkeleton } from "../loaders";
+import { CARD_HEADERS_TITLE_BY_KEY } from "../constants";
 
-const QuantRanking: FC = () => {
+export const QuantRanking: FC = () => {
   const { quantRanking, isQuantRankingLoading } = useQuantRankingState();
 
   return (
     <div className="bg-white shadow-sm p-4">
-      <CardHeader headerTitle="Quant Rankings" />
+      <CardHeader headerTitle={CARD_HEADERS_TITLE_BY_KEY.quantRanking} />
       {isQuantRankingLoading ? (
         <TableSkeleton columns={2} rows={5} />
       ) : (
@@ -28,5 +29,3 @@ const QuantRanking: FC = () => {
     </div>
   );
 };
-
-export default QuantRanking;

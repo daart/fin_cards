@@ -1,8 +1,6 @@
 import type { FC } from "react";
-import { v4 as uuidv4 } from "uuid";
-
-import { CardTableRow } from "./card-table-row";
 import { CardTableHeader } from "./card-table-header";
+import { CardTableBody } from "./card-table-body";
 
 import type {
   TableItem,
@@ -14,25 +12,22 @@ interface CardTableProps {
   items: TableItem[];
   columns: ColumnDefinition[];
   loadingStatuses: LoadingStatus;
+  tableKey: string;
 }
 export const CardTable: FC<CardTableProps> = ({
   items,
   columns,
   loadingStatuses,
+  tableKey,
 }) => {
   return (
-    <table className="table-auto w-full">
+    <table className="table-auto w-full" data-testid={`${tableKey}-table`}>
       <CardTableHeader columns={columns} />
-      <tbody>
-        {items.map((item) => (
-          <CardTableRow
-            key={uuidv4()}
-            item={item}
-            columns={columns}
-            loadingStatus={loadingStatuses}
-          />
-        ))}
-      </tbody>
+      <CardTableBody
+        items={items}
+        columns={columns}
+        loadingStatuses={loadingStatuses}
+      />
     </table>
   );
 };

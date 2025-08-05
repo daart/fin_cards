@@ -1,1 +1,1 @@
-export { default } from "./factor-grades";
+export { FactorGrades } from "./factor-grades";

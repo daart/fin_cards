@@ -1,95 +1,101 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import "@testing-library/jest-dom";
-import FactorGrades from "../factor-grades";
-import { customRender } from "../../../testing-utils/custom-renderer";
+import { FactorGrades } from "../factor-grades";
 import {
+  customRender,
+  queryClient,
+} from "../../../testing-utils/custom-renderer";
+import * as factorGradesRequests from "../../../api/factor-grades/requests";
+import * as userRequests from "../../../api/user/requests";
+import {
+  mockedPremiumUser,
   mockedFactorGradesNow,
   mockedFactorGrades3m,
   mockedFactorGrades6m,
 } from "../../../testing-utils/mock-data";
-import { getCurrentFactorGrades } from "../../../api/factor-grades/selectors";
 
-// Mock the API hook
-jest.mock("../../../api/factor-grades/hooks", () => ({
-  useFactorGrades: jest.fn(),
-}));
+jest.mock("../../../api/factor-grades/requests");
+jest.mock("../../../api/user/requests");
 
-// Mock the app context (for premium user)
-jest.mock("../../../context/app/use-app-context", () => ({
-  useAppContext: () => ({
-    user: { premium: true },
-    isLoadingUser: false,
-    errorUser: null,
-  }),
-}));
-
-import { useFactorGrades } from "../../../api/factor-grades/hooks";
-const mockUseFactorGrades = useFactorGrades as jest.MockedFunction<
-  typeof useFactorGrades
+const mockedFactorGradesRequests = factorGradesRequests as jest.Mocked<
+  typeof factorGradesRequests
 >;
+const mockedUserRequests = userRequests as jest.Mocked<typeof userRequests>;
 
-describe("FactorGrades (integration, all periods loaded)", () => {
-  beforeEach(() => {
-    jest.clearAllMocks();
-
-    // Transform mock data as the selector would
-    const now = getCurrentFactorGrades(mockedFactorGradesNow);
-    const threeM = mockedFactorGrades3m;
-    const sixM = getCurrentFactorGrades(mockedFactorGrades6m);
-
-    mockUseFactorGrades
-      .mockReturnValueOnce({
-        data: now,
-        isLoading: false,
-        isError: false,
-        error: null,
-      } as any)
-      .mockReturnValueOnce({
-        data: threeM,
-        isLoading: false,
-        isError: false,
-        error: null,
-      } as any)
-      .mockReturnValueOnce({
-        data: sixM,
-        isLoading: false,
-        isError: false,
-        error: null,
-      } as any);
+describe("FactorGrades", () => {
+  afterEach(() => {
+    jest.resetAllMocks();
+    queryClient.clear();
   });
 
-  it("renders all value cells with correct content for all periods", async () => {
-    customRender(<FactorGrades />);
-    // Wait for the table to render
-    const valueCells = await screen.findAllByTestId("card-table-value-cell");
+  const renderComponent = () => {
+    return customRender(<FactorGrades isPremium={true} />);
+  };
 
-    // Build expected values in row-major order: [now, 3m, 6m] for each factor
-    const expected = [
-      // Valuation
-      mockedFactorGradesNow.Valuation.current,
-      mockedFactorGrades3m.Valuation,
-      mockedFactorGrades6m.data.find(([f]) => f === "Valuation")![1],
-      // Growth
-      mockedFactorGradesNow.Growth.current,
-      mockedFactorGrades3m.Growth,
-      mockedFactorGrades6m.data.find(([f]) => f === "Growth")![1],
-      // Profitability
-      mockedFactorGradesNow.Profitability.current,
-      mockedFactorGrades3m.Profitability,
-      mockedFactorGrades6m.data.find(([f]) => f === "Profitability")![1],
-      // Momentum
-      mockedFactorGradesNow.Momentum.current,
-      mockedFactorGrades3m.Momentum,
-      mockedFactorGrades6m.data.find(([f]) => f === "Momentum")![1],
-      // Revisions
-      mockedFactorGradesNow.Revisions.current,
-      mockedFactorGrades3m.Revisions,
-      mockedFactorGrades6m.data.find(([f]) => f === "Revisions")![1],
-    ];
+  it("should render all data correctly when all periods are loaded", async () => {
+    mockedUserRequests.getUser.mockResolvedValue(mockedPremiumUser);
+    mockedFactorGradesRequests.getFactorGrades.mockImplementation(
+      ({ period }: { period: string }) => {
+        if (period === "now") return Promise.resolve(mockedFactorGradesNow);
+        if (period === "3m") return Promise.resolve(mockedFactorGrades3m);
+        if (period === "6m") return Promise.resolve(mockedFactorGrades6m);
+        return Promise.reject(new Error("Unexpected period"));
+      }
+    );
 
-    // Assert each value cell matches the expected content
-    valueCells.forEach((cell, idx) => {
-      expect(cell).toHaveTextContent(expected[idx]);
+    renderComponent();
+
+    await waitFor(() => {
+      expect(screen.getAllByText("F")).toHaveLength(3);
+      expect(screen.getAllByText("C-")).toHaveLength(2);
+      expect(screen.getAllByText("C")).toHaveLength(3);
+      expect(screen.getAllByText("A+")).toHaveLength(3);
+      expect(screen.getAllByText("B+")).toHaveLength(1);
+      expect(screen.getAllByText("B-")).toHaveLength(1);
+
+      expect(screen.queryByTestId("skeleton-loader")).not.toBeInTheDocument();
+    });
+  });
+
+  it("should handle partial loading state correctly", async () => {
+    mockedUserRequests.getUser.mockResolvedValue(mockedPremiumUser);
+    mockedFactorGradesRequests.getFactorGrades.mockImplementation(
+      ({ period }: { period: string }) => {
+        if (period === "now") return Promise.resolve(mockedFactorGradesNow);
+        if (period === "3m") return new Promise(() => {});
+        if (period === "6m") return Promise.resolve(mockedFactorGrades6m);
+        return Promise.reject(new Error("Unexpected period"));
+      }
+    );
+
+    renderComponent();
+
+    await waitFor(() => {
+      expect(screen.getAllByText("F")).toHaveLength(2);
+      expect(screen.getAllByText("C")).toHaveLength(2);
+      expect(screen.getAllByText("A+")).toHaveLength(2);
+
+      const table = screen.getByTestId("factor-grades-table");
+      const skeletons = within(table).getAllByTestId("skeleton-loader");
+      expect(skeletons).toHaveLength(5);
+    });
+  });
+
+  it("should show skeletons for all value columns when all periods are loading", async () => {
+    mockedUserRequests.getUser.mockResolvedValue(mockedPremiumUser);
+    mockedFactorGradesRequests.getFactorGrades.mockImplementation(
+      () => new Promise(() => {})
+    );
+
+    renderComponent();
+
+    await waitFor(() => {
+      expect(screen.getByText("Valuation")).toBeInTheDocument();
+      expect(screen.getByText("Growth")).toBeInTheDocument();
+
+      const table = screen.getByTestId("factor-grades-table");
+      const skeletons = within(table).getAllByTestId("skeleton-loader");
+      expect(skeletons).toHaveLength(15);
     });
   });
 });

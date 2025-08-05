@@ -1,6 +1,6 @@
 import { screen, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
-import RatingsSummary from "../ratings-summary";
+import { RatingsSummary } from "../ratings-summary";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { customRender } from "../../../testing-utils/custom-renderer";
 import { mockedRatingsSummary } from "../../../testing-utils/mock-data";
@@ -15,10 +15,22 @@ import type { TableItem } from "../../../interfaces/Table";
 
 const mockUseRatings = useRatings as jest.MockedFunction<typeof useRatings>;
 
+interface RenderComponentProps {
+  isPremium: boolean;
+}
 describe("RatingsSummary", () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
+
+  const defaultProps = {
+    isPremium: true,
+  };
+
+  const renderComponent = (newProps?: RenderComponentProps) => {
+    const bulkProps = { ...defaultProps, ...newProps };
+    return customRender(<RatingsSummary {...bulkProps} />);
+  };
 
   it("should render ratings summary component and display data from response mock", async () => {
     const formattedData = getFormattedRatingsSummary(mockedRatingsSummary);
@@ -29,7 +41,7 @@ describe("RatingsSummary", () => {
       error: null,
     } as UseQueryResult<TableItem[], Error>);
 
-    customRender(<RatingsSummary />);
+    renderComponent();
 
     expect(screen.getByText("Ratings Summary")).toBeInTheDocument();
 
@@ -57,7 +69,7 @@ describe("RatingsSummary", () => {
       error: null,
     } as UseQueryResult<TableItem[], Error>);
 
-    customRender(<RatingsSummary />);
+    renderComponent();
 
     const skeletonTable = await screen.findByTestId("table-skeleton");
     const skeletonRows = await screen.findAllByTestId("table-skeleton-row");

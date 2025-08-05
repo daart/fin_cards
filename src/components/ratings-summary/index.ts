@@ -1,1 +1,1 @@
-export { default } from "./ratings-summary";
+export { RatingsSummary } from "./ratings-summary";

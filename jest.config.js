@@ -1,5 +1,5 @@
 export default {
-  preset: "ts-jest",
+  preset: "ts-jest/presets/js-with-ts-esm",
   testEnvironment: "jsdom",
   setupFilesAfterEnv: ["<rootDir>/src/setupTests.ts"],
   moduleNameMapper: {
@@ -14,10 +14,11 @@ export default {
         },
       },
     ],
+    "^.+\\.(js|jsx)$": "babel-jest",
   },
+  transformIgnorePatterns: ["/node_modules/(?!react-error-boundary).+\\.js$"],
   testMatch: [
     "<rootDir>/src/**/__tests__/**/*.(ts|tsx)",
     "<rootDir>/src/**/(*.)+(spec|test).(ts|tsx)",
   ],
-  extensionsToTreatAsEsm: [".ts", ".tsx"],
 };

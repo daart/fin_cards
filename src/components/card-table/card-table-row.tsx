@@ -26,7 +26,6 @@ export const CardTableRow: FC<CardTableRowProps> = ({
           value={item[col.accessorKey] as string | number}
           isLoading={loadingStatus[col.accessorKey]}
           isLabelColumn={index === 0}
-          colsLength={columns.length}
         />
       ))}
     </tr>

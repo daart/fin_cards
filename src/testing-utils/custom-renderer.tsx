@@ -7,3 +7,4 @@ export const customRender = (
 ) => render(ui, { wrapper: TestWrapperProvider, ...options });
 
 export * from "@testing-library/react";
+export { queryClient } from "./test-wrapper-provider";
