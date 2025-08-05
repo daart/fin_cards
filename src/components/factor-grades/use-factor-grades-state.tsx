@@ -1,0 +1,54 @@
+import { useFactorGrades } from "../../api/factor-grades/hooks";
+import { useAppContext } from "../../context/app";
+
+import { FACTORS, FACTOR_GRADES_COLUMNS } from "../card-table/constants";
+import type { TableItem } from "../../interfaces/Table";
+
+const FACTOR_GRADES_KEYS = {
+  NOW: "now",
+  LAST_3MONTHS: "3m",
+  LAST_6MONTHS: "6m",
+};
+
+export const useFactorGradesState = () => {
+  const { user } = useAppContext();
+
+  const { data: factorGradesNow, isLoading: isFactorGradesNowLoading } =
+    useFactorGrades({ period: FACTOR_GRADES_KEYS.NOW, enabled: true });
+
+  const {
+    data: factorGradesLast3Months,
+    isLoading: isFactorGradesLast3MonthsLoading,
+  } = useFactorGrades({
+    period: FACTOR_GRADES_KEYS.LAST_3MONTHS,
+    enabled: user?.premium,
+  });
+
+  const {
+    data: factorGradesLast6Months,
+    isLoading: isFactorGradesLast6MonthsLoading,
+  } = useFactorGrades({
+    period: FACTOR_GRADES_KEYS.LAST_6MONTHS,
+    enabled: user?.premium,
+  });
+
+  // move this to selectors
+  const items = FACTORS.map((factor) => ({
+    factor,
+    now: factorGradesNow?.[factor],
+    "3m": factorGradesLast3Months?.[factor],
+    "6m": factorGradesLast6Months?.[factor],
+  }));
+
+  const loadingStatuses = {
+    now: isFactorGradesNowLoading,
+    "3m": isFactorGradesLast3MonthsLoading,
+    "6m": isFactorGradesLast6MonthsLoading,
+  };
+
+  return {
+    items: items as TableItem[],
+    loadingStatuses,
+    columns: FACTOR_GRADES_COLUMNS,
+  };
+};
