@@ -7,9 +7,20 @@ import { quantRankingKeys } from "../../api/quant-ranking/keys";
 import { ratingsSummaryKeys } from "../../api/ratings-summary/keys";
 import { CARD_HEADERS_TITLE_BY_KEY } from "../constants";
 import { CardSection } from "../card-section";
+import { ErrorMessage } from "../error-message";
+import { FallbackLoader } from "../loaders";
 
 export const FinCardContainer = () => {
-  const { isPremium, resetQuery } = useFinCardContainer();
+  const { isPremium, resetQuery, isLoadingUser, errorUser } =
+    useFinCardContainer();
+
+  if (errorUser) {
+    return <ErrorMessage error={errorUser} />;
+  }
+
+  if (isLoadingUser) {
+    return <FallbackLoader loadingText="Loading user data..." />;
+  }
 
   return (
     <div className="p-3 space-y-6 bg-rose-100">

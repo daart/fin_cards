@@ -17,15 +17,22 @@ export const QuantRankingListItem: FC<QuantRankingListItemProps> = ({
 
     return (
       <span>
-        <b className="font-bold">{value.rank}</b> out of{" "}
-        <b className="font-bold">{value.total}</b>
+        <b className="font-bold" data-testid="quant-ranking-rank">
+          {value.rank}
+        </b>{" "}
+        out of{" "}
+        <b className="font-bold" data-testid="quant-ranking-total">
+          {value.total}
+        </b>
       </span>
     );
   };
 
   return (
     <li className="flex justify-between columns-2sm py-1">
-      <div className="text-left ">{quantTitle}</div>
+      <div className="text-left" data-testid="quant-ranking-title">
+        {quantTitle}
+      </div>
       <div className="text-right text-blue-600 dark:text-sky-400 w-1/2">
         {getValueContent()}
       </div>

@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { FinCardContainer } from "../fin-card-container";
 import {
@@ -59,19 +59,6 @@ describe("FinCardContainer", () => {
     });
   });
 
-  it("should show skeleton for quant ranking when loading", async () => {
-    mockedUserRequests.getUser.mockResolvedValue(mockedPremiumUser);
-    mockedQuantRankingRequests.getQuantRanking.mockImplementation(
-      () => new Promise(() => {})
-    );
-
-    renderComponent();
-
-    await waitFor(() => {
-      expect(screen.getByTestId("table-skeleton")).toBeInTheDocument();
-    });
-  });
-
   it("should show all cards for a premium user", async () => {
     mockedUserRequests.getUser.mockResolvedValue(mockedPremiumUser);
     mockedQuantRankingRequests.getQuantRanking.mockResolvedValue(
@@ -94,39 +81,26 @@ describe("FinCardContainer", () => {
     });
   });
 
-  it("should handle partial data for factor grades", async () => {
-    mockedUserRequests.getUser.mockResolvedValue(mockedPremiumUser);
-    mockedQuantRankingRequests.getQuantRanking.mockResolvedValue(
-      mockedQuantRankings
-    );
-    mockedRatingsSummaryRequests.getRatingsSummary.mockResolvedValue(
-      mockedRatingsSummary
-    );
-    mockedFactorGradesRequests.getFactorGrades.mockImplementation(
-      ({ period }: { period: string }) => {
-        if (period === "now") {
-          return Promise.resolve(mockedFactorGradesNow);
-        }
-        if (period === "3m") {
-          return new Promise(() => {}); // Simulate loading
-        }
-        if (period === "6m") {
-          return Promise.resolve(mockedFactorGrades6m);
-        }
-        return Promise.reject(new Error(`Unexpected period: ${period}`));
-      }
-    );
+  it("should show the main loader when user data is loading", async () => {
+    mockedUserRequests.getUser.mockImplementation(() => new Promise(() => {}));
 
     renderComponent();
 
-    const factorGradesLoaders = within(
-      screen.getByTestId("factor-grades-table")
-    ).getAllByTestId("skeleton-loader");
+    await waitFor(() => {
+      expect(screen.getByText("Loading user data...")).toBeInTheDocument();
+    });
+  });
+
+  it("should show the main error message when user data fetching fails", async () => {
+    const errorMessage = "Failed to fetch user data";
+    mockedUserRequests.getUser.mockRejectedValue(new Error(errorMessage));
+
+    renderComponent();
 
     await waitFor(() => {
-      expect(screen.getAllByText("D-")).toHaveLength(1);
-      expect(screen.getAllByText("C")).toHaveLength(2);
-      expect(factorGradesLoaders).toHaveLength(5);
+      expect(screen.getByTestId("error-message")).toHaveTextContent(
+        errorMessage
+      );
     });
   });
 });

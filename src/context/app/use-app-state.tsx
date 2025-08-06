@@ -13,6 +13,6 @@ export const useAppContextState = () => {
   return {
     user: user || { premium: false },
     isLoadingUser,
-    errorUser: error?.message || null,
+    errorUser: error,
   };
 };
