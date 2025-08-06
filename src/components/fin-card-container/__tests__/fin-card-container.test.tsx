@@ -54,8 +54,8 @@ describe("FinCardContainer", () => {
     renderComponent();
 
     await waitFor(() => {
-      expect(screen.getByText("Ranked Overall")).toBeInTheDocument();
       expect(screen.getAllByTestId("premium-overlay")).toHaveLength(2);
+      expect(screen.getByText("Quant Ranking")).toBeInTheDocument();
     });
   });
 
@@ -87,6 +87,7 @@ describe("FinCardContainer", () => {
     renderComponent();
 
     await waitFor(() => {
+      expect(screen.getByTestId("fallback-loader")).toBeInTheDocument();
       expect(screen.getByText("Loading user data...")).toBeInTheDocument();
     });
   });
