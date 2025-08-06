@@ -5,17 +5,22 @@ import { CardTable } from "../card-table";
 import { CardHeader } from "../card-header";
 import { CARD_HEADERS_TITLE_BY_KEY } from "../constants";
 import { PremiumOverlay } from "../premium-overlay";
+import { ErrorMessage } from "../error-message";
 
 interface FactorGradesProps {
   isPremium: boolean;
 }
 
 export const FactorGrades: FC<FactorGradesProps> = ({ isPremium }) => {
-  const { items, loadingStatuses, columns } = useFactorGradesState();
+  const { items, loadingStatuses, columns, error } = useFactorGradesState();
+
+  if (error) {
+    return <ErrorMessage error={error} />;
+  }
 
   return (
     <PremiumOverlay isPremium={isPremium}>
-      <div className="bg-white shadow-sm p-4">
+      <div className="px-4 py-6">
         <CardHeader headerTitle={CARD_HEADERS_TITLE_BY_KEY.factorGrades} />
         <CardTable
           columns={columns}

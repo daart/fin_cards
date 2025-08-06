@@ -23,7 +23,7 @@ export const FinCardContainer = () => {
   }
 
   return (
-    <div className="p-3 space-y-6 bg-rose-100">
+    <div className="w-full space-y-4 md:space-y-6 p-4 bg-rose-50">
       <CardSection
         title={CARD_HEADERS_TITLE_BY_KEY.ratingsSummary}
         resetKeys={[isPremium]}

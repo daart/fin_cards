@@ -25,7 +25,9 @@ export const CardSection = ({
       }
       resetKeys={resetKeys}
     >
-      {children}
+      <div className="bg-white shadow-sm min-w-[320px] transition-all duration-300 ease-in-out">
+        {children}
+      </div>
     </ErrorBoundary>
   );
 };

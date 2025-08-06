@@ -14,12 +14,16 @@ const FACTOR_GRADES_KEYS = {
 export const useFactorGradesState = () => {
   const { user } = useAppContext();
 
-  const { data: factorGradesNow, isLoading: isFactorGradesNowLoading } =
-    useFactorGrades({ period: FACTOR_GRADES_KEYS.NOW, enabled: true });
+  const {
+    data: factorGradesNow,
+    isLoading: isFactorGradesNowLoading,
+    error: factorGradesNowError,
+  } = useFactorGrades({ period: FACTOR_GRADES_KEYS.NOW, enabled: true });
 
   const {
     data: factorGradesLast3Months,
     isLoading: isFactorGradesLast3MonthsLoading,
+    error: factorGradesLast3MonthsError,
   } = useFactorGrades({
     period: FACTOR_GRADES_KEYS.LAST_3MONTHS,
     enabled: user?.premium,
@@ -28,6 +32,7 @@ export const useFactorGradesState = () => {
   const {
     data: factorGradesLast6Months,
     isLoading: isFactorGradesLast6MonthsLoading,
+    error: factorGradesLast6MonthsError,
   } = useFactorGrades({
     period: FACTOR_GRADES_KEYS.LAST_6MONTHS,
     enabled: user?.premium,
@@ -61,5 +66,9 @@ export const useFactorGradesState = () => {
     items: items as TableItem[],
     loadingStatuses,
     columns: FACTOR_GRADES_COLUMNS,
+    error:
+      factorGradesNowError ||
+      factorGradesLast3MonthsError ||
+      factorGradesLast6MonthsError,
   };
 };

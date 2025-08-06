@@ -11,7 +11,7 @@ export const CardTableHeader: FC<CardTableHeaderProps> = ({ columns }) => {
       <tr>
         {columns?.map((col) => (
           <th
-            className="text-sm text-gray-400 font-light"
+            className="text-xs md:text-sm text-gray-400 font-light"
             key={col.accessorKey}
           >
             {col.header}

@@ -80,4 +80,22 @@ describe("RatingsSummary", () => {
 
     expect(skeletonTable).toBeInTheDocument();
   });
+
+  it("should render the error message when the API call fails", async () => {
+    const errorMessage = "Failed to fetch ratings";
+    mockUseRatings.mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      isError: true,
+      error: new Error(errorMessage),
+    } as UseQueryResult<TableItem[], Error>);
+
+    renderComponent();
+
+    await waitFor(() => {
+      expect(screen.getByTestId("error-message")).toHaveTextContent(
+        errorMessage
+      );
+    });
+  });
 });

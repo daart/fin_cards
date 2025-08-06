@@ -98,4 +98,30 @@ describe("FactorGrades", () => {
       expect(skeletons).toHaveLength(15);
     });
   });
+
+  it("should render an error message if an API call fails", async () => {
+    const errorMessage = "API Error: Could not fetch factor grades.";
+    mockedUserRequests.getUser.mockResolvedValue(mockedPremiumUser);
+    mockedFactorGradesRequests.getFactorGrades.mockImplementation(
+      ({ period }: { period: string }) => {
+        if (period === "now") return Promise.resolve(mockedFactorGradesNow);
+        if (period === "3m") return Promise.reject(new Error(errorMessage)); // Simulate error
+        if (period === "6m") return Promise.resolve(mockedFactorGrades6m);
+        return Promise.reject(new Error("Unexpected period"));
+      }
+    );
+
+    renderComponent();
+
+    await waitFor(() => {
+      expect(screen.getByTestId("error-message")).toHaveTextContent(
+        errorMessage
+      );
+
+      expect(
+        screen.queryByTestId("factor-grades-table")
+      ).not.toBeInTheDocument();
+      expect(screen.queryByTestId("skeleton-loader")).not.toBeInTheDocument();
+    });
+  });
 });

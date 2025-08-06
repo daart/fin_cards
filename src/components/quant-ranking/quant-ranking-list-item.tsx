@@ -29,11 +29,14 @@ export const QuantRankingListItem: FC<QuantRankingListItemProps> = ({
   };
 
   return (
-    <li className="flex justify-between columns-2sm py-1">
-      <div className="text-left" data-testid="quant-ranking-title">
+    <li className="flex justify-between items-center columns-2sm py-2">
+      <div
+        className="text-left text-sm md:text-base"
+        data-testid="quant-ranking-title"
+      >
         {quantTitle}
       </div>
-      <div className="text-right text-blue-600 dark:text-sky-400 w-1/2">
+      <div className="text-right text-blue-600 dark:text-sky-400 w-1/2 text-sm md:text-base">
         {getValueContent()}
       </div>
     </li>

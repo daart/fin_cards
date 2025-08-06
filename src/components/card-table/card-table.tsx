@@ -11,13 +11,13 @@ import type {
 interface CardTableProps {
   items: TableItem[];
   columns: ColumnDefinition[];
-  loadingStatuses: LoadingStatus;
+  loadingStatuses?: LoadingStatus;
   tableKey: string;
 }
 export const CardTable: FC<CardTableProps> = ({
   items,
   columns,
-  loadingStatuses,
+  loadingStatuses = {},
   tableKey,
 }) => {
   return (

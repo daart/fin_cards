@@ -18,7 +18,7 @@ export const CardTableCell: FC<CardTableCellProps> = ({
 }) => {
   return (
     <td
-      className={classNames(className, {
+      className={classNames(className, "text-sm md:text-base", {
         "text-left w-1/3 text-blue-600 dark:text-sky-400": isLabelColumn,
         "text-center": !isLabelColumn,
         "opacity-50": isLoading,
