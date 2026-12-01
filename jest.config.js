@@ -11,6 +11,7 @@ export default {
       {
         tsconfig: {
           jsx: "react-jsx",
+          strict: true,
         },
       },
     ],

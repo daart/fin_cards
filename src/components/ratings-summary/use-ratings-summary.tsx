@@ -1,22 +1,17 @@
 import { useRatings } from "../../api/ratings-summary/hooks";
 import { RATINGS_SUMMARY_COLUMNS } from "../card-table/constants";
-import type { TableItem } from "../../interfaces/Table";
 
 export const useRatingsSummary = () => {
-  const {
-    data: ratings,
-    isLoading: isRatingsLoading,
-    error: ratingsError,
-  } = useRatings({
-    enabled: true,
-  });
-
-  const items: TableItem[] = ratings || [];
+  const { data, error, errorUpdateCount, fetchStatus, isPending, refetch } =
+    useRatings({ enabled: true });
 
   return {
-    items,
-    isLoading: isRatingsLoading,
+    data,
+    error,
+    errorUpdateCount,
+    fetchStatus,
+    isPending,
+    refetch,
     columns: RATINGS_SUMMARY_COLUMNS,
-    error: ratingsError,
   };
 };

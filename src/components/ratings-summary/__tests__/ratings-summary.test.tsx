@@ -1,101 +1,138 @@
-import { screen, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
-import { RatingsSummary } from "../ratings-summary";
-import type { UseQueryResult } from "@tanstack/react-query";
-import { customRender } from "../../../testing-utils/custom-renderer";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { HttpError } from "../../../api/errors";
+import { ratingsSummaryKeys } from "../../../api/ratings-summary/keys";
+import { getRatingsSummary } from "../../../api/ratings-summary/requests";
+import type { AnalystRating } from "../../../interfaces/AnalystRating";
 import { mockedRatingsSummary } from "../../../testing-utils/mock-data";
-import { getFormattedRatingsSummary } from "../../../api/ratings-summary/selectors";
+import { RatingsSummary } from "../ratings-summary";
 
-jest.mock("../../../api/ratings-summary/hooks", () => ({
-  useRatings: jest.fn(),
+jest.mock("../../../api/ratings-summary/requests", () => ({
+  getRatingsSummary: jest.fn(),
 }));
 
-import { useRatings } from "../../../api/ratings-summary/hooks";
-import type { TableItem } from "../../../interfaces/Table";
+const requestRatings = jest.mocked(getRatingsSummary);
 
-const mockUseRatings = useRatings as jest.MockedFunction<typeof useRatings>;
+const renderRatingsSummary = () => {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: Infinity } },
+  });
 
-interface RenderComponentProps {
-  isPremium: boolean;
-}
+  render(
+    <QueryClientProvider client={queryClient}>
+      <RatingsSummary isPremium />
+    </QueryClientProvider>
+  );
+
+  return queryClient;
+};
+
+const deferResponse = () => {
+  let resolve!: (data: AnalystRating) => void;
+  const promise = new Promise<AnalystRating>((resolveResponse) => {
+    resolve = resolveResponse;
+  });
+
+  return { promise, resolve };
+};
+
 describe("RatingsSummary", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    requestRatings.mockReset();
   });
 
-  const defaultProps = {
-    isPremium: true,
-  };
+  it("shows a skeleton before rendering the ratings", async () => {
+    const response = deferResponse();
+    requestRatings.mockReturnValueOnce(response.promise);
+    renderRatingsSummary();
 
-  const renderComponent = (newProps?: RenderComponentProps) => {
-    const bulkProps = { ...defaultProps, ...newProps };
-    return customRender(<RatingsSummary {...bulkProps} />);
-  };
+    expect(screen.getByRole("heading", { name: "Ratings Summary" })).toBeVisible();
+    const skeleton = screen.getByTestId("table-skeleton");
+    expect(within(skeleton).getAllByTestId("table-skeleton-row")).toHaveLength(3);
+    expect(within(skeleton).getAllByTestId("table-skeleton-cell")).toHaveLength(9);
 
-  it("should render ratings summary component and display data from response mock", async () => {
-    const formattedData = getFormattedRatingsSummary(mockedRatingsSummary);
-    mockUseRatings.mockReturnValue({
-      data: formattedData,
-      isLoading: false,
-      isError: false,
-      error: null,
-    } as UseQueryResult<TableItem[], Error>);
+    response.resolve(mockedRatingsSummary);
 
-    renderComponent();
+    const table = await screen.findByRole("table");
+    expect(within(table).getByRole("cell", { name: "SA Analysts" })).toBeVisible();
+    expect(within(table).getByRole("cell", { name: "Wall Street" })).toBeVisible();
+    expect(within(table).getByRole("cell", { name: "4.13" })).toBeVisible();
+  });
 
-    expect(screen.getByText("Ratings Summary")).toBeInTheDocument();
+  it("retries an initial failure once and displays the returned ratings", async () => {
+    const response = deferResponse();
+    requestRatings
+      .mockRejectedValueOnce(new HttpError(429, undefined))
+      .mockReturnValueOnce(response.promise);
+    renderRatingsSummary();
 
-    const labelCells = await screen.findAllByTestId("card-table-label-cell");
-    const valueCells = await screen.findAllByTestId("card-table-value-cell");
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("Failed to load ratings summary.");
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
 
-    await waitFor(() => {
-      expect(labelCells[0]).toHaveTextContent("SA Analysts");
-      expect(valueCells[0]).toHaveTextContent("HOLD");
-      expect(valueCells[1]).toHaveTextContent("3");
+    fireEvent.click(within(alert).getByRole("button", { name: "Try again" }));
+    const retryButton = await screen.findByRole("button", { name: "Retrying..." });
+    expect(retryButton).toBeDisabled();
+    fireEvent.click(retryButton);
+
+    response.resolve(mockedRatingsSummary);
+
+    expect(await screen.findByRole("table")).toBeVisible();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(requestRatings).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps loaded ratings visible after a failed refresh and retries locally", async () => {
+    const response = deferResponse();
+    requestRatings
+      .mockResolvedValueOnce(mockedRatingsSummary)
+      .mockRejectedValueOnce(new HttpError(503, undefined))
+      .mockReturnValueOnce(response.promise);
+    const queryClient = renderRatingsSummary();
+    const table = await screen.findByRole("table");
+
+    await act(async () => {
+      await queryClient.refetchQueries({ queryKey: ratingsSummaryKeys.all });
     });
 
-    await waitFor(() => {
-      expect(labelCells[1]).toHaveTextContent("Wall Street");
-      expect(valueCells[2]).toHaveTextContent("BUY");
-      expect(valueCells[3]).toHaveTextContent("4.13");
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("Showing the last loaded data.");
+    expect(screen.getByRole("table")).toBe(table);
+    expect(within(table).getByRole("cell", { name: "4.13" })).toBeVisible();
+    expect(screen.queryByTestId("table-skeleton")).not.toBeInTheDocument();
+
+    fireEvent.click(within(alert).getByRole("button", { name: "Try again" }));
+    expect(await screen.findByRole("button", { name: "Retrying..." })).toBeDisabled();
+    expect(within(table).getByRole("cell", { name: "4.13" })).toBeVisible();
+
+    response.resolve({
+      ...mockedRatingsSummary,
+      Wall_Street: { rating: "BUY", score: 4.5 },
     });
+
+    expect(await within(table).findByRole("cell", { name: "4.5" })).toBeVisible();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(requestRatings).toHaveBeenCalledTimes(3);
   });
 
-  it("should show table skeleton while fetching data", async () => {
-    mockUseRatings.mockReturnValue({
-      data: undefined,
-      isLoading: true,
-      isError: false,
-      error: null,
-    } as UseQueryResult<TableItem[], Error>);
+  it.each([401, 403])(
+    "hides the loaded ratings when refresh returns HTTP %s",
+    async (status) => {
+      requestRatings
+        .mockResolvedValueOnce(mockedRatingsSummary)
+        .mockRejectedValueOnce(new HttpError(status, undefined));
+      const queryClient = renderRatingsSummary();
+      expect(await screen.findByRole("table")).toBeVisible();
 
-    renderComponent();
+      await act(async () => {
+        await queryClient.refetchQueries({ queryKey: ratingsSummaryKeys.all });
+      });
 
-    const skeletonTable = await screen.findByTestId("table-skeleton");
-    const skeletonRows = await screen.findAllByTestId("table-skeleton-row");
-    const skeletonCells = await screen.findAllByTestId("table-skeleton-cell");
-
-    expect(skeletonRows).toHaveLength(3);
-    expect(skeletonCells).toHaveLength(9);
-
-    expect(skeletonTable).toBeInTheDocument();
-  });
-
-  it("should render the error message when the API call fails", async () => {
-    const errorMessage = "Failed to fetch ratings";
-    mockUseRatings.mockReturnValue({
-      data: undefined,
-      isLoading: false,
-      isError: true,
-      error: new Error(errorMessage),
-    } as UseQueryResult<TableItem[], Error>);
-
-    renderComponent();
-
-    await waitFor(() => {
-      expect(screen.getByTestId("error-message")).toHaveTextContent(
-        errorMessage
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "Access to ratings summary was denied."
       );
-    });
-  });
+      expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    }
+  );
 });

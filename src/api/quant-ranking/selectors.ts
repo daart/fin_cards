@@ -1,5 +1,5 @@
-import type { ApiResponse } from "../interfaces";
-import type { FormattedRankings, RankingData } from "../interfaces";
+import type { FormattedRankings } from "../interfaces";
+import type { QuantRankingResponse } from "./requests";
 
 export const RANKING_LABELS = {
   overall: "Ranked Overall",
@@ -13,26 +13,24 @@ export const SECTOR_LABELS = {
 };
 
 export const getFormattedQuantRankings = (
-  data: ApiResponse
+  data: QuantRankingResponse
 ): FormattedRankings => {
   const { rankings, sector, industry } = data;
 
   const result: FormattedRankings = {};
 
-  if (sector) result[SECTOR_LABELS.sector] = sector as string;
-  if (industry) result[SECTOR_LABELS.industry] = industry as string;
+  if (sector) result[SECTOR_LABELS.sector] = sector;
+  if (industry) result[SECTOR_LABELS.industry] = industry;
 
   if (rankings) {
-    const rankingsData = rankings as Record<string, RankingData>;
-
-    if (rankingsData.overall) {
-      result[RANKING_LABELS.overall] = rankingsData.overall;
+    if (rankings.overall) {
+      result[RANKING_LABELS.overall] = rankings.overall;
     }
-    if (rankingsData.sector) {
-      result[RANKING_LABELS.sector] = rankingsData.sector;
+    if (rankings.sector) {
+      result[RANKING_LABELS.sector] = rankings.sector;
     }
-    if (rankingsData.industry_specific) {
-      result[RANKING_LABELS.industry_specific] = rankingsData.industry_specific;
+    if (rankings.industry_specific) {
+      result[RANKING_LABELS.industry_specific] = rankings.industry_specific;
     }
   }
 

@@ -1,3 +1,5 @@
+import type { FactorGrade6Months } from "../interfaces/FactorGrade";
+
 export const mockedPremiumUser = {
   premium: true,
 };
@@ -32,7 +34,7 @@ export const mockedFactorGrades3m = {
   Revisions: "C",
 };
 
-export const mockedFactorGrades6m = {
+export const mockedFactorGrades6m: FactorGrade6Months = {
   data: [
     ["Growth", "D"],
     ["Profitability", "A+"],

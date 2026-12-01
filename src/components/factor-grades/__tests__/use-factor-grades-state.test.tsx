@@ -7,7 +7,7 @@ import {
   mockedFactorGrades6m,
 } from "../../../testing-utils/mock-data";
 import { getCurrentFactorGrades } from "../../../api/factor-grades/selectors";
-import type { ApiResponse } from "../../../api/interfaces";
+import type { FactorGrade3Months } from "../../../interfaces/FactorGrade";
 
 // Mock the API hooks
 jest.mock("../../../api/factor-grades/hooks", () => ({
@@ -31,15 +31,15 @@ const mockUseAppContext = useAppContext as jest.MockedFunction<
 
 // Helper function to create mock UseQueryResult
 const createMockQueryResult = (
-  data: ApiResponse | undefined,
+  data: FactorGrade3Months | undefined,
   isLoading = false
-): UseQueryResult<ApiResponse, Error> =>
+): UseQueryResult<FactorGrade3Months, Error> =>
   ({
     data,
     isLoading,
     isError: false,
     error: null,
-  } as UseQueryResult<ApiResponse, Error>);
+  } as UseQueryResult<FactorGrade3Months, Error>);
 
 describe("useFactorGradesState", () => {
   beforeEach(() => {

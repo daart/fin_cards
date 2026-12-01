@@ -1,20 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
 import { quantRankingKeys } from "./keys";
-import { getQuantRanking } from "./requests";
+import { getQuantRanking, type QuantRankingResponse } from "./requests";
 import { getFormattedQuantRankings } from "./selectors";
-import type {
-  BaseQueryOptions,
-  ApiResponse,
-  FormattedRankings,
-} from "../interfaces";
+import type { BaseQueryOptions, FormattedRankings } from "../interfaces";
 
 export const useQuantRanking = ({
   select = getFormattedQuantRankings,
   enabled = true,
-}: BaseQueryOptions<ApiResponse, FormattedRankings> = {}) => {
+}: BaseQueryOptions<QuantRankingResponse, FormattedRankings> = {}) => {
   return useQuery({
     queryKey: quantRankingKeys.all,
-    queryFn: getQuantRanking,
+    queryFn: ({ signal }) => getQuantRanking(signal),
     select,
     enabled,
   });

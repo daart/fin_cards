@@ -1,8 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
+import type {
+  FactorGrade3Months,
+  FactorGradeResponse,
+} from "../../interfaces/FactorGrade";
+import type { BaseQueryOptions } from "../interfaces";
 import { factorGradesKeys } from "./keys";
-import { getFactorGrades } from "./requests";
+import { getFactorGrades, type FactorGradePeriod } from "./requests";
 import { getCurrentFactorGrades } from "./selectors";
-import type { FactorGradeQueryOptions } from "../interfaces";
+
+interface FactorGradeQueryOptions
+  extends BaseQueryOptions<FactorGradeResponse, FactorGrade3Months> {
+  period: FactorGradePeriod;
+}
 
 export const useFactorGrades = ({
   period,

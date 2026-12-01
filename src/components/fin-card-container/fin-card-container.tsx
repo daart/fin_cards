@@ -15,7 +15,7 @@ export const FinCardContainer = () => {
     useFinCardContainer();
 
   if (errorUser) {
-    return <ErrorMessage error={errorUser} />;
+    return <ErrorMessage message={errorUser.message} />;
   }
 
   if (isLoadingUser) {

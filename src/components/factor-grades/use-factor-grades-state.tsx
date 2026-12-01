@@ -9,7 +9,7 @@ const FACTOR_GRADES_KEYS = {
   NOW: "now",
   LAST_3MONTHS: "3m",
   LAST_6MONTHS: "6m",
-};
+} as const;
 
 export const useFactorGradesState = () => {
   const { user } = useAppContext();

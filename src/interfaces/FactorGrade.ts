@@ -11,3 +11,8 @@ export interface FactorGrade3Months {
 export interface FactorGrade6Months {
   data: [string, string][];
 }
+
+export type FactorGradeResponse =
+  | FactorGradeNow
+  | FactorGrade3Months
+  | FactorGrade6Months;

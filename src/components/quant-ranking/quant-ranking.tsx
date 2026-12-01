@@ -11,7 +11,7 @@ export const QuantRanking: FC = () => {
     useQuantRankingState();
 
   if (quantRankingError) {
-    return <ErrorMessage error={quantRankingError} />;
+    return <ErrorMessage message={quantRankingError.message} />;
   }
 
   return (

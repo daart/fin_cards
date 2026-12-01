@@ -15,7 +15,7 @@ export const FactorGrades: FC<FactorGradesProps> = ({ isPremium }) => {
   const { items, loadingStatuses, columns, error } = useFactorGradesState();
 
   if (error) {
-    return <ErrorMessage error={error} />;
+    return <ErrorMessage message={error.message} />;
   }
 
   return (

@@ -1,14 +1,11 @@
 import { useUser } from "../../api/user/hooks";
-import { getFormattedUser } from "../../api/user/selectors";
 
 export const useAppContextState = () => {
   const {
     data: user,
     isLoading: isLoadingUser,
     error,
-  } = useUser({
-    select: getFormattedUser,
-  });
+  } = useUser();
 
   return {
     user: user || { premium: false },
